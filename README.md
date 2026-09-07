@@ -2,62 +2,71 @@
 
 A backend Learning Management System built using Java and Spring Boot.
 
-The application provides secure authentication, role-based access control, course management, student enrollment, API documentation, and containerized deployment.
+The application provides secure authentication, role-based access control, course management, student enrollment, API documentation, containerized deployment, and service-layer unit testing.
 
 ## Features
 
 ### Authentication & Authorization
 
-* User registration and login
-* JWT-based authentication
-* Role-based access control:
-
-  * ADMIN
-  * TEACHER
-  * STUDENT
-* Password encryption using BCrypt
-* JWT authentication support in Swagger
+- User registration and login
+- JWT-based authentication
+- Role-based access control:
+  - ADMIN
+  - TEACHER
+  - STUDENT
+- Password encryption using BCrypt
+- JWT authentication support in Swagger
 
 ### User Management
 
-* View all users (Admin)
-* Update user roles (Admin)
-* Secure user responses using DTOs
+- View all users (Admin)
+- Update user roles (Admin)
+- Secure user responses using DTOs
 
 ### Course Management
 
-* Create courses
-* Update courses
-* Delete courses
-* View course details
-* Pagination and sorting support
-* Automatic teacher assignment using authenticated user
-* Teachers can only modify their own courses
+- Create courses
+- Update courses
+- Delete courses
+- View course details
+- Pagination and sorting support
+- Automatic teacher assignment using authenticated user
+- Teachers can only modify their own courses
 
 ### Enrollment System
 
-* Students can enroll in courses
-* Prevent duplicate enrollments
-* Students can view their enrollments
-* Students can cancel enrollment
-* Teachers can view students enrolled in their courses
+- Students can enroll in courses
+- Prevent duplicate enrollments
+- Students can view their enrollments
+- Students can cancel enrollment
+- Teachers can view students enrolled in their courses
 
 ### API Features
 
-* Request/Response DTO pattern
-* Input validation
-* Global exception handling
-* Custom exception handling
-* Proper HTTP status codes
-* Swagger/OpenAPI documentation
+- Request/Response DTO pattern
+- Input validation
+- Global exception handling
+- Custom exception handling
+- Proper HTTP status codes
+- Swagger/OpenAPI documentation
 
 ### Docker
 
-* Dockerized Spring Boot application
-* PostgreSQL running in a Docker container
-* Docker Compose for multi-container setup
-* Persistent PostgreSQL volume
-* Environment-based configuration for database credentials and JWT secret
+- Dockerized Spring Boot application
+- PostgreSQL running in a Docker container
+- Docker Compose for multi-container setup
+- Persistent PostgreSQL volume
+- Environment-based configuration for database credentials and JWT secret
+
+### Testing
+
+- Unit testing using JUnit 5 and Mockito
+- Service-layer testing
+- 14 unit tests covering:
+  - UserService
+  - CourseService
+  - EnrollmentService
+- Tests cover successful operations, validation, authentication failures, duplicate enrollments, and authorization rules
 
 ---
 
@@ -65,30 +74,35 @@ The application provides secure authentication, role-based access control, cours
 
 ## Backend
 
-* Java 21
-* Spring Boot 4
-* Spring Security
-* Spring Data JPA
-* Hibernate
-* Maven
+- Java 21
+- Spring Boot 4
+- Spring Security
+- Spring Data JPA
+- Hibernate
+- Maven
 
 ## Database
 
-* PostgreSQL 18
+- PostgreSQL 18
 
 ## Security
 
-* JWT Authentication
-* BCrypt Password Encoder
+- JWT Authentication
+- BCrypt Password Encoder
+
+## Testing
+
+- JUnit 5
+- Mockito
 
 ## Documentation
 
-* Swagger / OpenAPI
+- Swagger / OpenAPI
 
 ## DevOps
 
-* Docker
-* Docker Compose
+- Docker
+- Docker Compose
 
 ---
 
@@ -109,11 +123,11 @@ Database
 
 The application follows a layered architecture:
 
-* **Controller layer** handles HTTP requests
-* **Service layer** contains business logic
-* **Repository layer** handles database operations
-* **DTOs** handle API request and response objects
-* **Exception layer** provides centralized error handling
+- **Controller layer** handles HTTP requests
+- **Service layer** contains business logic
+- **Repository layer** handles database operations
+- **DTOs** handle API request and response objects
+- **Exception layer** provides centralized error handling
 
 ---
 
@@ -125,17 +139,17 @@ Stores application users.
 
 Fields:
 
-* id
-* name
-* email
-* password
-* role
+- id
+- name
+- email
+- password
+- role
 
 Roles:
 
-* ADMIN
-* TEACHER
-* STUDENT
+- ADMIN
+- TEACHER
+- STUDENT
 
 ## Course
 
@@ -143,11 +157,11 @@ Stores available courses.
 
 Fields:
 
-* id
-* title
-* description
-* createdAt
-* instructor
+- id
+- title
+- description
+- createdAt
+- instructor
 
 ## Enrollment
 
@@ -155,10 +169,10 @@ Connects students and courses.
 
 Fields:
 
-* id
-* student
-* course
-* enrolledAt
+- id
+- student
+- course
+- enrolledAt
 
 ---
 
@@ -277,6 +291,26 @@ PostgreSQL data is stored in a persistent Docker volume, so normal container shu
 
 ---
 
+# Running Tests
+
+Run all unit tests using Maven:
+
+### Windows
+
+```powershell
+.\mvnw.cmd test
+```
+
+### Linux / macOS
+
+```bash
+./mvnw test
+```
+
+The project currently contains **14 unit tests** covering the service layer.
+
+---
+
 # Example Workflow
 
 ### Teacher
@@ -308,12 +342,12 @@ PostgreSQL data is stored in a persistent Docker volume, so normal container shu
 
 # Future Improvements
 
-* Frontend application
-* Email notifications
-* Course categories
-* File uploads for course materials
-* Unit and integration testing
-* Cloud deployment
+- Frontend application
+- Email notifications
+- Course categories
+- File uploads for course materials
+- Integration testing
+- Cloud deployment
 
 ---
 
