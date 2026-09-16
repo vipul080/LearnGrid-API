@@ -1,4 +1,4 @@
-# Learning Management System (LMS) - Spring Boot
+# LearnGrid API - Spring Boot
 
 A backend Learning Management System built using Java and Spring Boot.
 
