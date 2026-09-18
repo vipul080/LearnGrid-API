@@ -22,15 +22,17 @@ public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final UserRepository userRepository;
     private final CourseRepository courseRepository;
+    private final NotificationService notificationService;
 
     public EnrollmentService(
             EnrollmentRepository enrollmentRepository,
             UserRepository userRepository,
-            CourseRepository courseRepository) {
+            CourseRepository courseRepository, NotificationService notificationService) {
 
         this.enrollmentRepository = enrollmentRepository;
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
+        this.notificationService = notificationService;
     }
 
     public Enrollment enrollStudent(String email, Long courseId) {
@@ -53,7 +55,14 @@ public class EnrollmentService {
         enrollment.setEnrolledAt(LocalDateTime.now());
         //enrollment.setStatus(EnrollmentStatus.ACTIVE);
 
-        return enrollmentRepository.save(enrollment);
+        Enrollment savedEnrollment = enrollmentRepository.save(enrollment);
+
+        notificationService.sendEnrollmentConfirmation(
+                student.getEmail(),
+                course.getTitle()
+        );
+
+        return savedEnrollment;
     }
 
     public List<Enrollment> getAllEnrollments() {
