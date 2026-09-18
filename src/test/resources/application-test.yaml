@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/lms_test
+    username: postgres
+    password: vipul@123
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true

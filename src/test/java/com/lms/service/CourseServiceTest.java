@@ -1,11 +1,10 @@
-package com.lms;
+package com.lms.service;
 
 import com.lms.entity.Role;
 import com.lms.exception.ForbiddenException;
 import com.lms.exception.ResourceNotFoundException;
 import com.lms.repository.CourseRepository;
 import com.lms.repository.UserRepository;
-import com.lms.service.CourseService;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;

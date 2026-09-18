@@ -1,9 +1,8 @@
-package com.lms;
+package com.lms.service;
 
 import com.lms.entity.Role;
 import com.lms.entity.User;
 import com.lms.repository.UserRepository;
-import com.lms.service.UserService;
 import com.lms.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

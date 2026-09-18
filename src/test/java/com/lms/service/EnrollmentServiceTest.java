@@ -1,11 +1,10 @@
-package com.lms;
+package com.lms.service;
 
 import com.lms.exception.AlreadyEnrolledException;
 import com.lms.exception.ResourceNotFoundException;
 import com.lms.repository.CourseRepository;
 import com.lms.repository.EnrollmentRepository;
 import com.lms.repository.UserRepository;
-import com.lms.service.EnrollmentService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -33,6 +32,9 @@ class EnrollmentServiceTest {
 
     @Mock
     private CourseRepository courseRepository;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private EnrollmentService enrollmentService;
