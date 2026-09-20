@@ -2,11 +2,13 @@
 
 A backend Learning Management System built using Java and Spring Boot.
 
-The application provides secure authentication, role-based access control, course management, student enrollment, API documentation, containerized deployment, and service-layer unit testing.
+LearnGrid provides secure JWT authentication, role-based authorization, course management, student enrollment, API documentation, automated enrollment notifications, integration testing, and containerized deployment.
 
-## Features
+---
 
-### Authentication & Authorization
+# Features
+
+## Authentication & Authorization
 
 - User registration and login
 - JWT-based authentication
@@ -15,42 +17,54 @@ The application provides secure authentication, role-based access control, cours
   - TEACHER
   - STUDENT
 - Password encryption using BCrypt
+- Method-level authorization using Spring Security `@PreAuthorize`
 - JWT authentication support in Swagger
 
-### User Management
+## User Management
 
+- View authenticated user profile
 - View all users (Admin)
 - Update user roles (Admin)
 - Secure user responses using DTOs
 
-### Course Management
+## Course Management
 
 - Create courses
 - Update courses
 - Delete courses
 - View course details
+- View all courses
 - Pagination and sorting support
-- Automatic teacher assignment using authenticated user
+- Automatic teacher assignment using the authenticated user
 - Teachers can only modify their own courses
+- Teachers can view students enrolled in their own courses
 
-### Enrollment System
+## Enrollment System
 
 - Students can enroll in courses
 - Prevent duplicate enrollments
-- Students can view their enrollments
-- Students can cancel enrollment
+- Students can view their own enrollments
+- Students can cancel enrollments
 - Teachers can view students enrolled in their courses
+- Admins can view all enrollments
 
-### API Features
+## Email Notifications
+
+- Asynchronous enrollment confirmation emails
+- Enrollment email processing using Spring's `@Async`
+- Gmail SMTP integration
+
+## API Features
 
 - Request/Response DTO pattern
 - Input validation
-- Global exception handling
-- Custom exception handling
-- Proper HTTP status codes
+- Global exception handling using `@RestControllerAdvice`
+- Custom exceptions
+- Appropriate HTTP status codes
 - Swagger/OpenAPI documentation
+- Pagination and sorting
 
-### Docker
+## Docker
 
 - Dockerized Spring Boot application
 - PostgreSQL running in a Docker container
@@ -58,14 +72,17 @@ The application provides secure authentication, role-based access control, cours
 - Persistent PostgreSQL volume
 - Environment-based configuration for database credentials and JWT secret
 
-### Testing
+## Testing
 
-- 53 automated tests using JUnit 5 and Mockito
+- 67 automated tests
 - Service-layer unit tests with Mockito
 - Repository integration tests with PostgreSQL
 - Controller integration tests using MockMvc
-- Security and RBAC testing
-- Ownership/authorization testing
+- Authentication and JWT testing
+- Role-based access control testing
+- Course ownership/authorization testing
+- JWT expiration testing
+- JWT signature/tampering testing
 
 ---
 
@@ -74,7 +91,7 @@ The application provides secure authentication, role-based access control, cours
 ## Backend
 
 - Java 21
-- Spring Boot 4
+- Spring Boot 4.1
 - Spring Security
 - Spring Data JPA
 - Hibernate
@@ -86,13 +103,15 @@ The application provides secure authentication, role-based access control, cours
 
 ## Security
 
-- JWT Authentication
+- JWT
 - BCrypt Password Encoder
 
 ## Testing
 
 - JUnit 5
 - Mockito
+- Spring Boot Test
+- MockMvc
 
 ## Documentation
 
@@ -108,25 +127,41 @@ The application provides secure authentication, role-based access control, cours
 # Project Architecture
 
 ```text
-Controller
-    |
-    ↓
-Service
-    |
-    ↓
-Repository
-    |
-    ↓
-Database
-```
+                    HTTP Request
+                         |
+                         v
+              +---------------------+
+              |   JWT Security      |
+              |       Filter        |
+              +---------------------+
+                         |
+                         v
+              +---------------------+
+              |     Controller      |
+              +---------------------+
+                         |
+                         v
+              +---------------------+
+              |       Service       |
+              +---------------------+
+                         |
+                         v
+              +---------------------+
+              |     Repository      |
+              +---------------------+
+                         |
+                         v
+                    PostgreSQL
+````
 
 The application follows a layered architecture:
 
-- **Controller layer** handles HTTP requests
-- **Service layer** contains business logic
-- **Repository layer** handles database operations
-- **DTOs** handle API request and response objects
-- **Exception layer** provides centralized error handling
+* **Security layer** validates JWT tokens and establishes the authenticated user
+* **Controller layer** handles HTTP requests and API responses
+* **Service layer** contains business logic
+* **Repository layer** handles database operations
+* **DTOs** handle API request and response objects
+* **Exception layer** provides centralized error handling
 
 ---
 
@@ -138,17 +173,17 @@ Stores application users.
 
 Fields:
 
-- id
-- name
-- email
-- password
-- role
+* id
+* name
+* email
+* password
+* role
 
 Roles:
 
-- ADMIN
-- TEACHER
-- STUDENT
+* ADMIN
+* TEACHER
+* STUDENT
 
 ## Course
 
@@ -156,11 +191,11 @@ Stores available courses.
 
 Fields:
 
-- id
-- title
-- description
-- createdAt
-- instructor
+* id
+* title
+* description
+* createdAt
+* instructor
 
 ## Enrollment
 
@@ -168,10 +203,10 @@ Connects students and courses.
 
 Fields:
 
-- id
-- student
-- course
-- enrolledAt
+* id
+* student
+* course
+* enrolledAt
 
 ---
 
@@ -183,7 +218,76 @@ Swagger UI is available at:
 http://localhost:8081/swagger-ui/index.html
 ```
 
-After logging in, JWT tokens can be used through the Swagger **Authorize** button.
+After logging in, JWT tokens can be supplied using the Swagger **Authorize** button.
+
+---
+
+# API Endpoints
+
+## Authentication
+
+| Method | Endpoint             | Access |
+| ------ | -------------------- | ------ |
+| POST   | `/api/auth/register` | Public |
+| POST   | `/api/auth/login`    | Public |
+
+## Users
+
+| Method | Endpoint               | Access        |
+| ------ | ---------------------- | ------------- |
+| GET    | `/api/users/me`        | Authenticated |
+| GET    | `/api/users`           | ADMIN         |
+| GET    | `/api/users/admin`     | ADMIN         |
+| PUT    | `/api/users/{id}/role` | ADMIN         |
+
+## Courses
+
+| Method | Endpoint                           | Access         |
+| ------ | ---------------------------------- | -------------- |
+| POST   | `/api/courses`                     | ADMIN, TEACHER |
+| GET    | `/api/courses`                     | Authenticated  |
+| GET    | `/api/courses/{id}`                | Authenticated  |
+| GET    | `/api/courses/my`                  | TEACHER        |
+| PUT    | `/api/courses/{id}`                | ADMIN, TEACHER |
+| DELETE | `/api/courses/{id}`                | ADMIN, TEACHER |
+| GET    | `/api/courses/{courseId}/students` | ADMIN, TEACHER |
+
+## Enrollments
+
+| Method | Endpoint                          | Access  |
+| ------ | --------------------------------- | ------- |
+| GET    | `/api/enrollments`                | ADMIN   |
+| POST   | `/api/enrollments/{courseId}`     | STUDENT |
+| GET    | `/api/enrollments/my`             | STUDENT |
+| DELETE | `/api/enrollments/{enrollmentId}` | STUDENT |
+
+---
+
+# Authentication
+
+Register a user:
+
+```text
+POST /api/auth/register
+```
+
+Login:
+
+```text
+POST /api/auth/login
+```
+
+The login endpoint returns a JWT.
+
+Authenticated requests use:
+
+```text
+Authorization: Bearer <JWT>
+```
+
+The JWT contains the user's email and role.
+
+Spring Security validates the token before allowing access to protected endpoints.
 
 ---
 
@@ -194,8 +298,8 @@ After logging in, JWT tokens can be used through the Swagger **Authorize** butto
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd Learning-Management-System---Spring-Boot
+git clone https://github.com/vipul080/LearnGrid-API.git
+cd LearnGrid-API
 ```
 
 ### 2. Configure PostgreSQL
@@ -218,10 +322,16 @@ Do not commit your `.env` file or expose your JWT secret.
 
 ### 3. Build the project
 
-On Windows:
+Windows:
 
 ```powershell
 .\mvnw.cmd clean package
+```
+
+Linux/macOS:
+
+```bash
+./mvnw clean package
 ```
 
 ### 4. Run the application
@@ -234,6 +344,12 @@ The application runs on:
 
 ```text
 http://localhost:8081
+```
+
+Swagger UI:
+
+```text
+http://localhost:8081/swagger-ui/index.html
 ```
 
 ---
@@ -264,7 +380,7 @@ This starts:
 ```text
 Spring Boot application
         |
-        ↓
+        v
 PostgreSQL container
 ```
 
@@ -292,7 +408,7 @@ PostgreSQL data is stored in a persistent Docker volume, so normal container shu
 
 # Running Tests
 
-Run all unit tests using Maven:
+Run the complete test suite using Maven.
 
 ### Windows
 
@@ -300,19 +416,36 @@ Run all unit tests using Maven:
 .\mvnw.cmd test
 ```
 
-### Linux / macOS
+### Linux/macOS
 
 ```bash
 ./mvnw test
 ```
 
-The project currently contains **14 unit tests** covering the service layer.
+Current test result:
+
+```text
+67 tests
+0 failures
+0 errors
+0 skipped
+```
+
+The test suite includes:
+
+* 14 service-layer unit tests
+* Repository integration tests
+* Controller integration tests
+* Authentication integration tests
+* JWT security tests
+* Role-based authorization tests
+* Ownership/authorization tests
 
 ---
 
 # Example Workflow
 
-### Teacher
+## Teacher
 
 1. Register as a teacher
 2. Login and receive a JWT token
@@ -320,16 +453,17 @@ The project currently contains **14 unit tests** covering the service layer.
 4. Manage their own courses
 5. View students enrolled in their courses
 
-### Student
+## Student
 
 1. Register as a student
 2. Login and receive a JWT token
 3. Browse available courses
 4. Enroll in a course
-5. View enrolled courses
-6. Cancel an enrollment
+5. Receive an enrollment confirmation email
+6. View enrolled courses
+7. Cancel an enrollment
 
-### Admin
+## Admin
 
 1. Login and receive a JWT token
 2. View registered users
@@ -341,12 +475,11 @@ The project currently contains **14 unit tests** covering the service layer.
 
 # Future Improvements
 
-- Frontend application
-- Email notifications
-- Course categories
-- File uploads for course materials
-- Integration testing
-- Cloud deployment
+* Frontend application
+* Course categories
+* File uploads for course materials
+* Cloud deployment
+* Additional API features
 
 ---
 
