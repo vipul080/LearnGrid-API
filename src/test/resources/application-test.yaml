@@ -8,3 +8,6 @@ spring:
     hibernate:
       ddl-auto: create-drop
     show-sql: true
+
+jwt:
+  secret: this-is-a-very-long-secret-key-for-lms-jwt-2026

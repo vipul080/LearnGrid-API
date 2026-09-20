@@ -60,13 +60,12 @@ The application provides secure authentication, role-based access control, cours
 
 ### Testing
 
-- Unit testing using JUnit 5 and Mockito
-- Service-layer testing
-- 14 unit tests covering:
-  - UserService
-  - CourseService
-  - EnrollmentService
-- Tests cover successful operations, validation, authentication failures, duplicate enrollments, and authorization rules
+- 53 automated tests using JUnit 5 and Mockito
+- Service-layer unit tests with Mockito
+- Repository integration tests with PostgreSQL
+- Controller integration tests using MockMvc
+- Security and RBAC testing
+- Ownership/authorization testing
 
 ---
 
