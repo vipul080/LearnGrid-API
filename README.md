@@ -1,5 +1,7 @@
 # LearnGrid API - Spring Boot
 
+**[Live API Docs (Swagger UI)](https://learngrid.129-225-64-168.sslip.io/swagger-ui/index.html)** · [OpenAPI spec](https://learngrid.129-225-64-168.sslip.io/v3/api-docs) · Demo login: `student@learngrid.dev` / `demo1234`
+
 A backend Learning Management System built using Java and Spring Boot.
 
 LearnGrid provides secure JWT authentication, role-based authorization, course management, student enrollment, API documentation, automated enrollment notifications, integration testing, and containerized deployment.
@@ -10,9 +12,9 @@ LearnGrid provides secure JWT authentication, role-based authorization, course m
 
 The API is deployed on an Oracle Cloud VM, served over HTTPS behind Caddy, with interactive Swagger documentation:
 
-**Swagger UI:** https://learngrid.129-225-64-168.sslip.io/swagger-ui/index.html
+**Swagger UI:** [learngrid.129-225-64-168.sslip.io/swagger-ui](https://learngrid.129-225-64-168.sslip.io/swagger-ui/index.html)
 
-**OpenAPI spec:** https://learngrid.129-225-64-168.sslip.io/v3/api-docs
+**OpenAPI spec:** [learngrid.129-225-64-168.sslip.io/v3/api-docs](https://learngrid.129-225-64-168.sslip.io/v3/api-docs)
 
 Demo accounts:
 
@@ -235,7 +237,9 @@ Fields:
 
 # API Documentation
 
-Swagger UI is available at:
+Live Swagger UI: [learngrid.129-225-64-168.sslip.io/swagger-ui](https://learngrid.129-225-64-168.sslip.io/swagger-ui/index.html)
+
+When running locally, Swagger UI is available at:
 
 ```text
 http://localhost:8081/swagger-ui/index.html
