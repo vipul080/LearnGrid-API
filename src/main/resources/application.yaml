@@ -7,7 +7,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: ${SHOW_SQL:true}
     properties:
       hibernate:
         format_sql: true
@@ -15,5 +15,20 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
 
+app:
+  demo:
+    seed: ${DEMO_SEED:false}
+    password: ${DEMO_PASSWORD:demo1234}
+    admin-email: ${DEMO_ADMIN_EMAIL:}
+    admin-password: ${DEMO_ADMIN_PASSWORD:}
+
+springdoc:
+  swagger-ui:
+    persist-authorization: true
+    try-it-out-enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+
 server:
   port: 8081
+  forward-headers-strategy: framework
