@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import org.springframework.http.MediaType;
 
 import io.jsonwebtoken.Jwts;
@@ -187,7 +188,45 @@ class AuthControllerIntegrationTest {
                             }
                             """)
                 )
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("STUDENT"))
+                .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
+    void shouldRejectSelfRegistrationAsAdmin() throws Exception {
+
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                            {
+                                "name": "Sneaky",
+                                "email": "sneaky@test.com",
+                                "password": "password",
+                                "role": "ADMIN"
+                            }
+                            """)
+                )
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldDefaultRegistrationRoleToStudent() throws Exception {
+
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                            {
+                                "name": "No Role",
+                                "email": "norole@test.com",
+                                "password": "password"
+                            }
+                            """)
+                )
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("STUDENT"));
     }
 
     @Test

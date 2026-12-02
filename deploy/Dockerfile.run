@@ -1,0 +1,8 @@
+# Runs a jar built elsewhere (small VMs are too small to run a Maven build).
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN useradd --system --no-create-home --uid 1001 app
+COPY app.jar app.jar
+USER app
+EXPOSE 8081
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

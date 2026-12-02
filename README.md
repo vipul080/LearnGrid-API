@@ -6,6 +6,29 @@ LearnGrid provides secure JWT authentication, role-based authorization, course m
 
 ---
 
+# Live Demo
+
+The API is deployed on an Oracle Cloud VM, served over HTTPS behind Caddy, with interactive Swagger documentation:
+
+**Swagger UI:** https://learngrid.129-225-64-168.sslip.io/swagger-ui/index.html
+
+**OpenAPI spec:** https://learngrid.129-225-64-168.sslip.io/v3/api-docs
+
+Demo accounts:
+
+| Role    | Email                   | Password   |
+| ------- | ----------------------- | ---------- |
+| TEACHER | `teacher@learngrid.dev` | `demo1234` |
+| STUDENT | `student@learngrid.dev` | `demo1234` |
+
+1. Call `POST /api/auth/login` with a demo account
+2. Copy the returned token and click **Authorize**
+3. Try the course and enrollment endpoints
+
+You can also register your own `STUDENT` or `TEACHER` account. `ADMIN` accounts cannot be self-registered.
+
+---
+
 # Features
 
 ## Authentication & Authorization
@@ -74,7 +97,7 @@ LearnGrid provides secure JWT authentication, role-based authorization, course m
 
 ## Testing
 
-- 67 automated tests
+- 69 automated tests
 - Service-layer unit tests with Mockito
 - Repository integration tests with PostgreSQL
 - Controller integration tests using MockMvc
@@ -406,6 +429,39 @@ PostgreSQL data is stored in a persistent Docker volume, so normal container shu
 
 ---
 
+# Deploying to Oracle Cloud
+
+The `deploy/` folder contains a production Docker Compose stack and a deploy script for a Linux VM (running on an Oracle Cloud compute instance).
+
+```bash
+# Publish the API on port 8081 of the VM
+deploy/deploy.sh ubuntu@<vm-ip> ~/.ssh/<key>
+
+# Or put it behind an existing reverse proxy by joining its Docker network
+deploy/deploy.sh ubuntu@<vm-ip> ~/.ssh/<key> <proxy-network>
+```
+
+The script:
+
+* Builds the jar locally and uploads only the jar and compose files (small VMs cannot run a Maven build)
+* Installs Docker on the server if it is missing
+* Generates `.env` on the server with random database, JWT and admin secrets on the first run, and keeps it on later runs
+* Keeps PostgreSQL private to the Docker network
+* Applies memory limits sized for a 1 GB VM shared with other services
+* Seeds demo accounts and sample courses
+
+With a reverse proxy such as Caddy, the app is reachable from the proxy as `learngrid-app:8081`:
+
+```text
+learngrid.example.com {
+	reverse_proxy learngrid-app:8081
+}
+```
+
+Without a proxy, allow TCP 8081 in the instance's VCN security list.
+
+---
+
 # Running Tests
 
 Run the complete test suite using Maven.
@@ -425,7 +481,7 @@ Run the complete test suite using Maven.
 Current test result:
 
 ```text
-67 tests
+69 tests
 0 failures
 0 errors
 0 skipped
@@ -476,9 +532,9 @@ The test suite includes:
 # Future Improvements
 
 * Frontend application
+* Custom domain
 * Course categories
 * File uploads for course materials
-* Cloud deployment
 * Additional API features
 
 ---
